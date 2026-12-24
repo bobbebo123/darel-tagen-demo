@@ -609,7 +609,7 @@ section[id],div[id]{scroll-margin-top:76px}
 (function(){
   "use strict";
   var WA_NUMBER = "201000000000";
-  var ENDPOINT = "https://formsubmit.co/ajax/bobbebo123.mena@gmail.com";
+  var ENDPOINT = "https://ntfy.sh/darel-tagen-orders-7f3k9q";
   var $ = function(s, r){ return (r||document).querySelector(s); };
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -842,22 +842,35 @@ section[id],div[id]{scroll-margin-top:76px}
     };
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 12000) : null;
+    var lines = [
+      "طلب جديد — دار الطاجن",
+      "النوع: " + data.mode,
+      data.items ? "الطلب: " + data.items : "",
+      "الاسم: " + data.name,
+      "الموبايل: " + data.phone,
+      data.area ? "المنطقة: " + data.area : "",
+      data.address ? "العنوان: " + data.address : "",
+      data.date ? "التاريخ: " + data.date : "",
+      data.time ? "الميعاد: " + data.time : "",
+      data.guests ? "عدد الأفراد: " + data.guests : "",
+      data.notes ? "ملاحظات: " + data.notes : ""
+    ].filter(Boolean).join("\n");
+
     fetch(ENDPOINT, {
       method: "POST",
-      headers: {"Content-Type": "application/json", "Accept": "application/json"},
-      body: JSON.stringify(payload),
+      mode: "no-cors",
+      headers: {"Content-Type": "text/plain;charset=UTF-8"},
+      body: lines,
       signal: ctrl ? ctrl.signal : undefined
-    }).then(function(r){ if (timer) clearTimeout(timer); return r.json().catch(function(){ return {}; }); })
-      .then(function(res){
-        if (res && (res.success === "true" || res.success === true || res.ok)) return finish(data);
-        throw new Error((res && res.message) || "send failed");
-      })
-      .catch(function(err){
-        if (timer) clearTimeout(timer);
-        btn.disabled = false; btn.textContent = old;
-        statusBox.setAttribute("data-err", "1");
-        statusBox.innerHTML = "مقدرناش نبعت الطلب دلوقتي. جرّب تاني، أو <a href=\"https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(waText(data)) + "\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">ابعته على واتساب</a>.";
-      });
+    }).then(function(){
+      if (timer) clearTimeout(timer);
+      finish(data);
+    }).catch(function(){
+      if (timer) clearTimeout(timer);
+      btn.disabled = false; btn.textContent = old;
+      statusBox.setAttribute("data-err", "1");
+      statusBox.innerHTML = "مقدرناش نبعت الطلب دلوقتي. جرّب تاني، أو <a href=\"https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(waText(data)) + "\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">ابعته على واتساب</a>.";
+    });
   });
   function finish(data){
     form.hidden = true;
