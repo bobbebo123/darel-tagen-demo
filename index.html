@@ -840,16 +840,20 @@ section[id],div[id]{scroll-margin-top:76px}
       notes: data.notes || "—", _subject: "دار الطاجن — " + data.mode,
       _template: "table", _captcha: "false"
     };
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 12000) : null;
     fetch(ENDPOINT, {
       method: "POST",
       headers: {"Content-Type": "application/json", "Accept": "application/json"},
-      body: JSON.stringify(payload)
-    }).then(function(r){ return r.json().catch(function(){ return {}; }); })
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){ if (timer) clearTimeout(timer); return r.json().catch(function(){ return {}; }); })
       .then(function(res){
         if (res && (res.success === "true" || res.success === true || res.ok)) return finish(data);
         throw new Error((res && res.message) || "send failed");
       })
       .catch(function(err){
+        if (timer) clearTimeout(timer);
         btn.disabled = false; btn.textContent = old;
         statusBox.setAttribute("data-err", "1");
         statusBox.innerHTML = "مقدرناش نبعت الطلب دلوقتي. جرّب تاني، أو <a href=\"https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(waText(data)) + "\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">ابعته على واتساب</a>.";
